@@ -28,3 +28,6 @@ echo "==> ctest"
 # ctest の --test-dir は CTest 3.20+ でのみ利用可能。古い ctest でも動くよう
 # サブシェルでビルドディレクトリに入って実行する（互換性優先）。
 ( cd "${BUILD_DIR}" && ctest --output-on-failure "$@" )
+
+echo "==> カメラ測定ツール"
+python3 -B -m unittest discover -s "${REPO_ROOT}/tools/camera_test"
