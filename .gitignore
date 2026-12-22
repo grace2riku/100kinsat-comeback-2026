@@ -71,7 +71,7 @@ vcpkg_installed/
 Testing/
 .cache/
 
-# Claude Code: 個人固有の権限・設定はローカルのみ（チーム共有は .claude/settings.json を追跡）
+# Claude Code: 個人固有の権限・設定はローカルのみ
 .claude/settings.local.json
 
 # macOS

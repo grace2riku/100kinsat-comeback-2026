@@ -12,9 +12,11 @@ push(main) / Pull Request で以下を自動実行する（[ワークフロー](
 |---|---|
 | Host unit tests | `src/lib/core` のホストユニットテスト（cmake + ctest + doctest）→ `tools/test.sh` |
 | Static analysis | clang-format（整形チェック）/ cppcheck（静的解析） |
-| Arduino build (Spresense) | `src/blink_led` / `src/flight` を arduino-cli でビルド（compile）→ `tools/build.sh` |
+| Arduino build (Spresense) | `src/blink_led` / `src/flight` / `src/shell` を arduino-cli でビルド（compile）→ `tools/build.sh` |
 
 ## 開発ドキュメント
+
+- [Codex 開発ガイド](AGENTS.md)
 
 - **開発ワークフロー（Issue/ブランチ/PR/PR前レビューゲート）**: [doc/development/development_workflow.md](doc/development/development_workflow.md)
 - **Spresense 実装の落とし穴集（実装前チェックリスト）**: [doc/development/spresense_gotchas.md](doc/development/spresense_gotchas.md)
