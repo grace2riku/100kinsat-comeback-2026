@@ -12,7 +12,7 @@ if PATH="$tmp/bin" tools/precheck.sh >"$tmp/log" 2>&1; then
   echo "必須ツールなしで成功した" >&2
   exit 1
 fi
-for tool in cppcheck clang-format arduino-cli; do
+for tool in cppcheck clang-format python3 arduino-cli; do
   grep -F "必須ツールがありません: $tool" "$tmp/log" || { cat "$tmp/log"; exit 1; }
 done
 

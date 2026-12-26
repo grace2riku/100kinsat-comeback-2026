@@ -52,13 +52,13 @@ tools/precheck.sh
 ```
 
 これが走らせるもの（CI と同じ内容をローカルで先取り）:
-1. **ホストユニットテスト** — `tools/test.sh`（cmake + ctest + doctest）
+1. **ホストユニットテスト** — `tools/test.sh`（cmake + ctest + doctest とカメラ測定ツールの unittest）
 2. **静的解析** — cppcheck（`src/lib/core`）
 3. **整形チェック** — clang-format `--dry-run --Werror`
 4. **生成マーカー検査** — Git 追跡下の Markdown、doc、src、tools、.codex、.agents が対象。新規ファイルは先に git add する。
 5. **Arduino ビルド** — blink_led、flight、shell を compile。開発中は引数で対象を絞れるが、PR 前は引数なしで実行する。
 
-必須ツールの不足は失敗扱い。CMake、CTest、C++ コンパイラ、Git、cppcheck、clang-format 22.1.5 と [Arduino CLI 環境](build_arduino_cli.md) を準備する。検査スクリプトを変えたら `bash test/precheck.sh` も実行する。
+必須ツールの不足は失敗扱い。Python 3.9 以上（macOS または Linux）、CMake、CTest、C++ コンパイラ、Git、cppcheck、clang-format 22.1.5 と [Arduino CLI 環境](build_arduino_cli.md) を準備する。検査スクリプトを変えたら `bash test/precheck.sh` も実行する。
 
 ### 5-2. セルフレビュー チェックリスト（実装者）
 

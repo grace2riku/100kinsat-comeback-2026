@@ -9,7 +9,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}" || exit 1
 
 missing=0
-for tool in cmake ctest cppcheck clang-format git arduino-cli; do
+for tool in cmake ctest cppcheck clang-format git python3 arduino-cli; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "必須ツールがありません: $tool" >&2
     missing=1
