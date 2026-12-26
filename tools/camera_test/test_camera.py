@@ -145,3 +145,43 @@ class Measurement(unittest.TestCase):
             with camera.connect(os.ttyname(slave)):
                 raise KeyboardInterrupt
         self.assertEqual(termios.tcgetattr(slave), original)
+
+    def test_起動直後のプロンプトでは再同期してから初期化する(self):
+        sent = []
+        responses = iter([reply(" 100kinSAT comeback 2026 / on-target shell\r\n"
+                                " type 'help' for command list. baud=115200\r\n" + "=" * 45),
+                          reply("^C"), reply("cam: 初期化済み"), reply(THR), reply(MON), reply(SAVE)])
+
+        def send(command):
+            sent.append(command)
+            return iter([next(responses)])
+
+        result = camera.measure(self.root, "indoor", send)
+        self.assertEqual(sent, [b"\x03", b"\x03", b"cam init\r", b"cam thr\r", b"cam mon 20\r", b"cam dump\r"])
+        self.assertEqual(result["status"], "ok")
+
+    def test_応答がプロンプトのみならカメラコマンドを送らない(self):
+        sent = []
+
+        def send(command):
+            sent.append(command)
+            return iter([reply("")])
+
+        result = camera.measure(self.root, "indoor", send)
+        self.assertEqual(result["status"], "sync_error")
+        self.assertEqual(sent, [b"\x03"])
+
+    def test_起動中の取消応答が遅れても初期化コマンドを繰り返さない(self):
+        sent = []
+        responses = iter([[reply(" 100kinSAT comeback 2026 / on-target shell")],
+                          [reply("^C")],
+                          [b"^", b"C\r\n100kin", b"sat> ", reply("cam init\r\ncam: 初期化済み")],
+                          [reply(THR)], [reply(MON)], [reply(SAVE)]])
+
+        def send(command):
+            sent.append(command)
+            return iter(next(responses))
+
+        result = camera.measure(self.root, "indoor", send)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(sent.count(b"cam init\r"), 1)

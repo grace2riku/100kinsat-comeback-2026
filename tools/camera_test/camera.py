@@ -82,13 +82,21 @@ def receive(send, command):
     raise Failure("disconnected")
 
 
-def lines(send, raw, command):
+def lines(send, raw, command, *, allow_late_cancel=False):
     # UTF-8 の途中やプロンプトの途中で read が切れることがある。
     pending = b""
     for chunk in receive(send, command):
         raw.write(chunk)
         raw.flush()
         pending += chunk
+        # 再同期時に両方の Ctrl+C が届くと、初期化のエコーより先に取消応答がもう一度来る。
+        if allow_late_cancel:
+            cancel = b"^C\r\n" + PROMPT
+            if pending.startswith(cancel):
+                pending = pending[len(cancel):]
+            elif cancel.startswith(pending):
+                continue
+            allow_late_cancel = False
         while b"\n" in pending:
             line, pending = pending.split(b"\n", 1)
             yield line.rstrip(b"\r").decode("utf-8", errors="replace")
@@ -136,10 +144,14 @@ def frame(line, number):
 def collect(send, raw, summary, rows, writer, output):
     # Ctrl+C は未確定の入力を消去する。空 Enter で残存コマンドを実行しない。
     sync = list(lines(send, raw, b"\x03"))
+    # ポートを開いた際にボードが再起動すると、最初の Ctrl+C は起動中に失われる。
+    retry = " 100kinSAT comeback 2026 / on-target shell" in sync and not sync[-1].endswith("^C")
+    if retry:
+        sync = list(lines(send, raw, b"\x03"))
     if not sync or not sync[-1].endswith("^C"):
         raise Failure("sync_error")
     ready = False
-    for line in lines(send, raw, b"cam init\r"):
+    for line in lines(send, raw, b"cam init\r", allow_late_cancel=retry):
         if line.startswith("cam: 警告"):
             summary["warning"] = line
         if line == "cam: 初期化済み":
